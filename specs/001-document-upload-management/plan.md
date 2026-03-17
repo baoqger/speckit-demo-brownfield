@@ -62,6 +62,12 @@ Complexity Tracking section remains empty; any new complexity
 introduced during design will be documented there if it conflicts
 with the constitution.
 
+As part of the migration path for malware scanning, this plan assumes
+that any future production-style deployment MAY integrate with Azure
+Functions and Azure Queue Storage for asynchronous virus scanning,
+while the ContosoDashboard training build continues to use a local,
+simulated safety check implementation.
+
 ## Project Structure
 
 ### Documentation (this feature)
@@ -115,6 +121,45 @@ pages under the established folders. No new projects or top‑level
 applications are introduced; all functionality is integrated into the
 current app structure to keep the training architecture simple and
 aligned with the constitution.
+
+## Background Virus Scanning Architecture (Future Azure Integration)
+
+This section describes how the pluggable safety check defined in the
+spec can be implemented in a future Azure-backed deployment. It does
+not change the requirement that the training build remains
+offline‑first and cloud-optional.
+
+**High-level flow (production-style deployment)**
+
+1. **Upload completes in ContosoDashboard**
+   - User uploads a document via Blazor.
+   - The app validates size and type, saves the file via
+     `IFileStorageService`, and creates the `Document` record in
+     SQL Server LocalDB (or Azure SQL in a cloud migration).
+2. **Enqueue scan request**
+   - After successful upload, the app enqueues a message to Azure
+     Queue Storage (e.g. `documentscan-requests`) containing the
+     document identifier, storage key/path, MIME type, and uploader
+     information.
+3. **Azure Function (Queue trigger)**
+   - An Azure Function with a Queue Storage trigger listens on the
+     scan queue.
+   - For each message, the function fetches the file from storage,
+     runs the configured malware/virus scanning engine, and records
+     the result (e.g. clean, suspicious, blocked) back to the
+     database or a related `DocumentActivity` entry.
+4. **Post-scan actions**
+   - If the file is clean, the document remains available as normal.
+   - If the scan detects a problem, the function can mark the
+     document as blocked, prevent future downloads/previews, and
+     optionally notify administrators via the existing notification
+     mechanisms.
+5. **Training build behavior**
+   - In the ContosoDashboard training environment, the same
+     abstraction is wired to a local, simulated checker that performs
+     lightweight validation (e.g. type/extension checks) without
+     requiring Azure resources, while preserving the overall
+     asynchronous pattern for teaching purposes.
 
 ## Complexity Tracking
 

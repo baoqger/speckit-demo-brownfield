@@ -17,12 +17,14 @@
     for group management, increasing complexity without clear training
     benefit.
 
-## Decision 2: Pluggable file safety checks
+## Decision 2: Pluggable file safety checks with Azure integration path
 
 - **Decision**: Implement a pluggable safety check abstraction for
   uploaded files; the training implementation uses a lightweight,
   simulated check, while future production-style deployments may plug
-  in a real malware scanning engine behind the same interface.
+  in a real malware scanning engine behind the same interface, such
+  as an Azure Function triggered by Azure Queue Storage messages
+  created after uploads.
 - **Rationale**: The repository is offline-first and training-only.
   Heavyweight malware engines add setup friction and external
   dependencies that conflict with the training goals. A simulated
