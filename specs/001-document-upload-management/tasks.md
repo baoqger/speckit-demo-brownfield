@@ -23,7 +23,7 @@ implementation and testing of each story.
 **Purpose**: Ensure the existing ContosoDashboard project is ready for the
 feature and that documentation artifacts are in place.
 
-- [ ] T001 Verify ContosoDashboard builds and runs on .NET 8.0 using ContosoDashboard/ContosoDashboard.csproj
+- [x] T001 Verify ContosoDashboard builds and runs on .NET 8.0 using ContosoDashboard/ContosoDashboard.csproj
 
 ---
 
