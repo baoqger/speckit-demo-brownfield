@@ -1,0 +1,242 @@
+openapi: 3.0.3
+info:
+  title: ContosoDashboard Document Management API (Conceptual)
+  version: 0.1.0-training
+  description: >-
+    Conceptual API surface for document upload, browsing, sharing, and
+    auditing within ContosoDashboard. Implemented as internal Blazor
+    handlers/services in the training app but documented here as REST
+    contracts for clarity.
+
+paths:
+  /api/documents:
+    get:
+      summary: List documents for current user
+      description: Returns documents the current user has uploaded or that are
+        shared with them, with optional filters.
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+        - in: query
+          name: projectId
+          schema:
+            type: integer
+            format: int32
+        - in: query
+          name: fromDate
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: toDate
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: List of documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentSummary'
+    post:
+      summary: Upload a new document
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                title:
+                  type: string
+                description:
+                  type: string
+                category:
+                  type: string
+                projectId:
+                  type: integer
+                  format: int32
+                tags:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '201':
+          description: Document uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSummary'
+
+  /api/documents/{documentId}:
+    get:
+      summary: Get document metadata
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: Document metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentDetail'
+    delete:
+      summary: Delete a document
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '204':
+          description: Deleted successfully
+
+  /api/documents/{documentId}/download:
+    get:
+      summary: Download document content
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: File content
+          content:
+            application/octet-stream: {}
+
+  /api/documents/{documentId}/share:
+    post:
+      summary: Share a document with users or project team
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userIds:
+                  type: array
+                  items:
+                    type: integer
+                    format: int32
+                projectId:
+                  type: integer
+                  format: int32
+                message:
+                  type: string
+      responses:
+        '204':
+          description: Share recorded and notifications queued
+
+  /api/documents/activity:
+    get:
+      summary: Get document activity summary for administrators
+      parameters:
+        - in: query
+          name: fromDate
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: toDate
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Activity summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentActivitySummary'
+
+components:
+  schemas:
+    DocumentSummary:
+      type: object
+      properties:
+        documentId:
+          type: integer
+          format: int32
+        title:
+          type: string
+        category:
+          type: string
+        uploadDateUtc:
+          type: string
+          format: date-time
+        fileSizeBytes:
+          type: integer
+          format: int64
+        projectId:
+          type: integer
+          format: int32
+          nullable: true
+    DocumentDetail:
+      allOf:
+        - $ref: '#/components/schemas/DocumentSummary'
+        - type: object
+          properties:
+            description:
+              type: string
+            tags:
+              type: array
+              items:
+                type: string
+            uploadedByUserId:
+              type: integer
+              format: int32
+    DocumentActivitySummary:
+      type: object
+      properties:
+        totalUploads:
+          type: integer
+        totalDownloads:
+          type: integer
+        totalDeletes:
+          type: integer
+        totalShares:
+          type: integer
+        mostCommonTypes:
+          type: array
+          items:
+            type: object
+            properties:
+              fileType:
+                type: string
+              count:
+                type: integer
+        mostActiveUploaders:
+          type: array
+          items:
+            type: object
+            properties:
+              userId:
+                type: integer
+              uploads:
+                type: integer
