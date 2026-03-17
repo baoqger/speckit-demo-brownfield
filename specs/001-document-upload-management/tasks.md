@@ -56,10 +56,10 @@ with clear errors.
 
 ### Implementation for User Story 1
 
-- [ ] T008 [P] [US1] Implement document upload workflow (validation, storage, metadata creation, safety check trigger) in ContosoDashboard/Services/DocumentService.cs
-- [ ] T009 [P] [US1] Create My Documents page with upload form and list view in ContosoDashboard/Pages/Documents.razor using DocumentService
-- [ ] T010 [US1] Add navigation entry for the Documents page in ContosoDashboard/Shared/NavMenu.razor
-- [ ] T011 [US1] Implement upload progress and success/error messaging behavior in ContosoDashboard/Pages/Documents.razor according to spec acceptance scenarios
+- [x] T008 [P] [US1] Implement document upload workflow (validation, storage, metadata creation, safety check trigger) in ContosoDashboard/Services/DocumentService.cs
+- [x] T009 [P] [US1] Create My Documents page with upload form and list view in ContosoDashboard/Pages/Documents.razor using DocumentService
+- [x] T010 [US1] Add navigation entry for the Documents page in ContosoDashboard/Shared/NavMenu.razor
+- [x] T011 [US1] Implement upload progress and success/error messaging behavior in ContosoDashboard/Pages/Documents.razor according to spec acceptance scenarios
 
 **Checkpoint**: User Story 1 fully functional – users can upload documents and
 view them in a personal list.

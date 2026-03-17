@@ -1,0 +1,269 @@
+@page "/documents"
+@using System.Security.Claims
+@using ContosoDashboard.Models
+@using ContosoDashboard.Services
+@attribute [Authorize]
+@inject IDocumentService DocumentService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>My Documents - ContosoDashboard</PageTitle>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h1>My Documents</h1>
+            <p class="text-muted">Upload work documents with titles and categories, then manage them from your personal list.</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <strong>Upload Document</strong>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(UploadErrorMessage))
+                    {
+                        <div class="alert alert-danger">@UploadErrorMessage</div>
+                    }
+                    @if (!string.IsNullOrEmpty(UploadSuccessMessage))
+                    {
+                        <div class="alert alert-success">@UploadSuccessMessage</div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label">Title <span class="text-danger">*</span></label>
+                        <input class="form-control" @bind="UploadTitle" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Category <span class="text-danger">*</span></label>
+                        <input class="form-control" @bind="UploadCategory" placeholder="e.g., Project Documents, Personal Files" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" rows="3" @bind="UploadDescription"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">File <span class="text-danger">*</span></label>
+                        <InputFile OnChange="OnFileSelected" />
+                        <small class="form-text text-muted">Supported types: common document and image formats. Max size 25 MB.</small>
+                        @if (SelectedFileName != null)
+                        {
+                            <div class="mt-1 text-muted">Selected: @SelectedFileName (@(SelectedFileSizeDisplay))</div>
+                        }
+                    </div>
+
+                    <button class="btn btn-primary" @onclick="UploadAsync" disabled="@(IsUploading || CurrentUserId <= 0)">
+                        @if (IsUploading)
+                        {
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                            <span class="ms-2">Uploading...</span>
+                        }
+                        else
+                        {
+                            <span>Upload Document</span>
+                        }
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h2 class="h4 mb-3">My Documents</h2>
+
+            @if (UserDocuments == null)
+            {
+                <p><em>Loading...</em></p>
+            }
+            else if (!UserDocuments.Any())
+            {
+                <div class="alert alert-info">You have not uploaded any documents yet.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Uploaded</th>
+                                <th>Size</th>
+                                <th>Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var document in UserDocuments)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@document.Title</strong>
+                                        @if (!string.IsNullOrEmpty(document.Description))
+                                        {
+                                            <br />
+                                            <small class="text-muted">@document.Description</small>
+                                        }
+                                    </td>
+                                    <td>@document.Category</td>
+                                    <td>@document.UploadDateUtc.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</td>
+                                    <td>@FormatFileSize(document.FileSizeBytes)</td>
+                                    <td>@document.FileType</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private const long MaxFileSizeBytes = 25 * 1024 * 1024; // 25 MB
+
+    private List<Document>? UserDocuments;
+    private int CurrentUserId;
+
+    private string UploadTitle = string.Empty;
+    private string UploadCategory = string.Empty;
+    private string? UploadDescription;
+
+    private IBrowserFile? SelectedFile;
+    private string? SelectedFileName;
+    private long SelectedFileSize;
+
+    private bool IsUploading;
+    private string? UploadErrorMessage;
+    private string? UploadSuccessMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
+        if (userIdClaim != null && int.TryParse(userIdClaim.Value, out var userId))
+        {
+            CurrentUserId = userId;
+        }
+
+        if (CurrentUserId > 0)
+        {
+            await LoadUserDocumentsAsync();
+        }
+    }
+
+    private async Task LoadUserDocumentsAsync()
+    {
+        UserDocuments = await DocumentService.GetUserDocumentsAsync(CurrentUserId);
+    }
+
+    private void OnFileSelected(InputFileChangeEventArgs e)
+    {
+        UploadErrorMessage = null;
+        UploadSuccessMessage = null;
+
+        var file = e.File;
+        if (file != null)
+        {
+            SelectedFile = file;
+            SelectedFileName = file.Name;
+            SelectedFileSize = file.Size;
+        }
+    }
+
+    private async Task UploadAsync()
+    {
+        if (CurrentUserId <= 0)
+        {
+            UploadErrorMessage = "You must be signed in to upload documents.";
+            return;
+        }
+
+        if (SelectedFile == null)
+        {
+            UploadErrorMessage = "Please choose a file to upload.";
+            return;
+        }
+
+        if (SelectedFile.Size > MaxFileSizeBytes)
+        {
+            UploadErrorMessage = "The selected file is too large. Please upload a file up to 25 MB.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(UploadTitle))
+        {
+            UploadErrorMessage = "A document title is required.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(UploadCategory))
+        {
+            UploadErrorMessage = "A document category is required.";
+            return;
+        }
+
+        IsUploading = true;
+        UploadErrorMessage = null;
+        UploadSuccessMessage = null;
+
+        try
+        {
+            await using var stream = SelectedFile.OpenReadStream(MaxFileSizeBytes);
+
+            await DocumentService.UploadDocumentAsync(
+                CurrentUserId,
+                stream,
+                SelectedFile.Name,
+                SelectedFile.ContentType,
+                SelectedFile.Size,
+                UploadTitle,
+                UploadCategory,
+                UploadDescription);
+
+            UploadSuccessMessage = "Document uploaded successfully.";
+
+            // Reset form
+            UploadTitle = string.Empty;
+            UploadCategory = string.Empty;
+            UploadDescription = null;
+            SelectedFile = null;
+            SelectedFileName = null;
+            SelectedFileSize = 0;
+
+            await LoadUserDocumentsAsync();
+        }
+        catch (Exception ex)
+        {
+            UploadErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsUploading = false;
+        }
+    }
+
+    private string FormatFileSize(long bytes)
+    {
+        const int scale = 1024;
+        string[] orders = { "B", "KB", "MB", "GB" };
+        double max = bytes;
+        var order = 0;
+        while (max >= scale && order < orders.Length - 1)
+        {
+            order++;
+            max /= scale;
+        }
+
+        return string.Format("{0:0.##} {1}", max, orders[order]);
+    }
+
+    private string SelectedFileSizeDisplay =>
+        SelectedFileSize <= 0 ? "0 B" : FormatFileSize(SelectedFileSize);
+}
