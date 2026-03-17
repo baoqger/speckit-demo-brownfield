@@ -32,12 +32,12 @@ feature and that documentation artifacts are in place.
 **Purpose**: Core infrastructure and data model that MUST be complete before
 ANY user story can be implemented.
 
-- [ ] T002 Add Document, DocumentSharing, DocumentActivity, and DocumentTag entities to ContosoDashboard/Models/Document*.cs following specs/001-document-upload-management/data-model.md
-- [ ] T003 Update ContosoDashboard/Data/ApplicationDbContext.cs to add DbSet properties and relationships for new Document* entities, including useful indexes for uploads, project views, tags, and activity
-- [ ] T004 [P] Define IFileStorageService interface and LocalFileStorageService implementation in ContosoDashboard/Services/FileStorageService.cs using a GUID-based path pattern outside wwwroot
-- [ ] T005 [P] Introduce a pluggable document safety check abstraction (e.g., IDocumentSafetyChecker) and training implementation in ContosoDashboard/Services/DocumentSafetyService.cs
-- [ ] T006 Register IFileStorageService, IDocumentSafetyChecker, and any new services in ContosoDashboard/Program.cs dependency injection configuration
-- [ ] T007 Ensure database creation/upgrade works with new entities by running ContosoDashboard with a fresh SQL Server LocalDB database and verifying schema from ContosoDashboard/Data/ApplicationDbContext.cs
+- [x] T002 Add Document, DocumentSharing, DocumentActivity, and DocumentTag entities to ContosoDashboard/Models/Document*.cs following specs/001-document-upload-management/data-model.md
+- [x] T003 Update ContosoDashboard/Data/ApplicationDbContext.cs to add DbSet properties and relationships for new Document* entities, including useful indexes for uploads, project views, tags, and activity
+- [x] T004 [P] Define IFileStorageService interface and LocalFileStorageService implementation in ContosoDashboard/Services/FileStorageService.cs using a GUID-based path pattern outside wwwroot
+- [x] T005 [P] Introduce a pluggable document safety check abstraction (e.g., IDocumentSafetyChecker) and training implementation in ContosoDashboard/Services/DocumentSafetyService.cs
+- [x] T006 Register IFileStorageService, IDocumentSafetyChecker, and any new services in ContosoDashboard/Program.cs dependency injection configuration
+- [x] T007 Ensure database creation/upgrade works with new entities by running ContosoDashboard with a fresh SQL Server LocalDB database and verifying schema from ContosoDashboard/Data/ApplicationDbContext.cs
 
 **Checkpoint**: Foundation ready – user story implementation can now begin in
 parallel.
