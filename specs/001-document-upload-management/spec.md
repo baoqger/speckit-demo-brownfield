@@ -287,6 +287,35 @@ of user actions.
   improve search and categorization. A document may have multiple
   tags, and tags may be reused across documents.
 
+### Scope & Boundaries
+
+- In scope: Uploading, organizing, searching, sharing, and auditing
+  work-related documents within ContosoDashboard, including personal
+  documents and project-related documents.
+- In scope: Document metadata management (titles, descriptions,
+  categories, tags) and activity logging for uploads, downloads,
+  deletions, and sharing.
+- Out of scope: Advanced content management capabilities such as
+  version branching, document co-authoring, or rich workflow
+  approvals beyond simple associations with projects and tasks.
+- Out of scope: Long-term archival, legal hold, or enterprise
+  retention policies; these are assumed to be handled by external
+  systems if needed.
+
+### Dependencies and Assumptions
+
+- Assumes users authenticate through the existing ContosoDashboard
+  authentication mechanism and that user and project data already
+  exist in the system.
+- Assumes there is a concept of projects and tasks consistent with
+  the current ContosoDashboard data model and UI.
+- Assumes the training environment can provide sufficient storage
+  capacity for the expected volume of documents described in the
+  stakeholder requirements.
+- Assumes that any future production deployment will integrate a
+  stronger malware scanning solution behind the same pluggable safety
+  check abstraction without changing user-facing behavior.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
